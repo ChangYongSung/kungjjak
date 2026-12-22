@@ -170,7 +170,7 @@ svg text{font-family:inherit}
    <ul><li>건반을 누르면 그 음으로 바뀌어요.</li><li>음표·쉼표 칸을 누르면 길이가 바뀌어요.</li><li><b>▲ 높게 ▼ 낮게</b>는 반음씩 움직여요(♯·♭).</li><li><b>지우기</b>(Backspace), 잘못했으면 <b>되돌리기</b>(Ctrl+Z)!</li></ul></li>
   <li><b>마디 통째로</b> 마디 번호나 빈 곳을 누르면 마디가 골라져요.
    <ul><li><b>Ctrl+C</b> 복사 → 다른 마디를 누르고 <b>Ctrl+V</b> 붙여 넣기 (가사도 함께 옮겨져요)</li><li><b>Delete</b> 마디 지우기</li></ul></li>
-  <li><b>들어 보기</b> <b>▶ 들어 보기</b>를 눌러요. 반주·빠르기·악기를 바꿔 보세요. 악기 중 <b>목소리</b>는 가사에 맞춰 노래해요.</li>
+  <li><b>들어 보기</b> <b>▶ 들어 보기</b>를 눌러요. 마디를 고르고 누르면 그 마디부터 들려줘요. 반주·빠르기·악기를 바꿔 보세요. 악기 중 <b>목소리</b>는 가사에 맞춰 노래해요.</li>
   <li><b>가사 넣기</b> 음을 다 넣었으면 <b>가사 넣기</b>를 눌러 줄마다 가사를 써요. 음 하나에 한 글자씩 들어가요. 칸을 누르면 두 글자나 길게(—)로 바꿀 수 있어요.</li>
   <li><b>저장하기</b> <b>MP3 저장</b>은 노래 파일, <b>그림 저장</b>은 악보 그림이에요. MP3는 <b>불러오기</b>로 다시 열어서 이어서 고칠 수 있어요.</li>
  </ol>
@@ -953,9 +953,11 @@ let playing=false,timer,step,next,total,marks=[],prog,raf,shown='';
 function start(){
   const last=lastBar();
   if(last<0)return say('먼저 음을 하나 넣어 주세요.');
+  const from=bsel!==null?bsel:sel?sel.m:0; /* 고른 마디(또는 고른 음이 있는 마디)부터 들려준다 */
+  if(from>last)return say(`${from+1}번째 마디부터는 음이 없어요. 앞쪽 마디를 골라요.`);
   audio();bus=ctx.createGain();bus.connect(master);
-  sel=null;bsel=null;playing=true;shown='';step=0;total=(last+1)*16;marks=[];prog=chords();next=ctx.currentTime+.12;
-  $('play').textContent='■ 멈추기';say('반주에 맞춰 내 가락이 나와요!');
+  sel=null;bsel=null;playing=true;shown='';step=from*16;total=(last+1)*16;marks=[];prog=chords();next=ctx.currentTime+.12;
+  $('play').textContent='■ 멈추기';say(from?`${from+1}번째 마디부터 들려줘요!`:'반주에 맞춰 내 가락이 나와요!');
   timer=setInterval(feed,25);feed();raf=requestAnimationFrame(show);
 }
 function playStep(out,prog,m,i,at,q){ /* 16분음표 한 칸(i: 0~15): 시작하는 가락 음 번호를 돌려준다 */
