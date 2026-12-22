@@ -167,7 +167,7 @@ svg text{font-family:inherit}
   <li><b>준비하기</b> 곡 제목과 내 이름을 쓰고, <b>마디 수</b>(8·12·16·24마디)를 골라요.</li>
   <li><b>음 넣기</b> 노란 칸의 <b>음표</b>나 초록 칸의 <b>쉼표</b>에서 길이를 고른 다음, 아래 <b>색 건반</b>을 눌러요. 한 마디에는 4박이 들어가요.</li>
   <li><b>음 고치기</b> 악보의 음표를 누르면 파랗게 골라져요.
-   <ul><li>건반을 누르면 그 음으로 바뀌어요.</li><li>음표·쉼표 칸을 누르면 길이가 바뀌어요.</li><li><b>▲ 높게 ▼ 낮게</b>는 반음씩 움직여요(♯·♭).</li><li><b>지우기</b>, 잘못했으면 <b>되돌리기</b>!</li></ul></li>
+   <ul><li>건반을 누르면 그 음으로 바뀌어요.</li><li>음표·쉼표 칸을 누르면 길이가 바뀌어요.</li><li><b>▲ 높게 ▼ 낮게</b>는 반음씩 움직여요(♯·♭).</li><li><b>지우기</b>(Backspace), 잘못했으면 <b>되돌리기</b>(Ctrl+Z)!</li></ul></li>
   <li><b>마디 통째로</b> 마디 번호나 빈 곳을 누르면 마디가 골라져요.
    <ul><li><b>Ctrl+C</b> 복사 → 다른 마디를 누르고 <b>Ctrl+V</b> 붙여 넣기 (가사도 함께 옮겨져요)</li><li><b>Delete</b> 마디 지우기</li></ul></li>
   <li><b>들어 보기</b> <b>▶ 들어 보기</b>를 눌러요. 반주·빠르기·악기를 바꿔 보세요. 악기 중 <b>목소리</b>는 가사에 맞춰 노래해요.</li>
@@ -787,7 +787,9 @@ function pasteBar(){
   say(`${m+1}번째 마디에 ${c.w?'가사와 함께 ':''}붙여 넣었어요.`+(m<song.len-1?` Ctrl+V를 또 누르면 ${m+2}번째 마디에 들어가요.`:''));
 }
 addEventListener('keydown',e=>{ /* 마디를 고르고 Delete(또는 Backspace)를 누르면 마디 전체를 지운다 */
-  if((e.key==='Delete'||e.key==='Backspace')&&bsel!==null&&!e.ctrlKey&&!e.metaKey&&!e.altKey&&!e.target.closest?.('input,textarea,dialog')){e.preventDefault();if(playing)stop();clearBar()}
+  if(e.ctrlKey||e.metaKey||e.altKey||e.target.closest?.('input,textarea,dialog'))return;
+  if((e.key==='Delete'||e.key==='Backspace')&&bsel!==null){e.preventDefault();if(playing)stop();clearBar()}
+  else if(e.key==='Backspace'){e.preventDefault();if(playing)stop();erase()} /* 문서처럼: 고른 음이 없으면 맨 끝 음부터 하나씩 지운다 */
 });
 addEventListener('keydown',e=>{
   if(!(e.ctrlKey||e.metaKey)||e.altKey||e.shiftKey||e.target.closest?.('input,textarea,dialog'))return;
@@ -795,6 +797,7 @@ addEventListener('keydown',e=>{
     if(!b.length)return say('빈 마디예요. 음표가 있는 마디를 골라요.');
     const w=barWords(bsel);clip=JSON.stringify({b,w});say(`${bsel+1}번째 마디를 ${w?'가사와 함께 ':''}복사했어요. 붙여 넣을 마디를 누르고 Ctrl+V를 눌러요.`)}
   else if(e.code==='KeyV'&&(bsel!==null||clip)){e.preventDefault();pasteBar()}
+  else if(e.code==='KeyZ'){e.preventDefault();$('undo').click()} /* Ctrl+Z 되돌리기 (제목·이름 칸 안에서는 글자 되돌리기) */
 });
 $('score').addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();e.target.dispatchEvent(new MouseEvent('click',{bubbles:true}))}});
 
